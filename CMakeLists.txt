@@ -21,3 +21,14 @@ endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 setup_geode_mod(${PROJECT_NAME})
+
+# Geode 5.11.2 / GD 2.2081 iOS bindings use FMOD C types in
+# GeneratedSource.cpp without including their declarations. Force-include
+# the SDK FMOD wrapper for GeodeBindings only (not the mod's own sources).
+if (APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    if (TARGET GeodeBindings)
+        target_compile_options(GeodeBindings PRIVATE -include Geode/fmod/fmod.hpp)
+    else()
+        message(FATAL_ERROR "Expected GeodeBindings target for the iOS FMOD header workaround.")
+    endif()
+endif()
