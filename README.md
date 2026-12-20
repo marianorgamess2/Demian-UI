@@ -16,14 +16,15 @@ Each version has its own GitHub Actions workflow and builds Windows, iOS, Androi
 
 ## Current implementation
 
-- Main-menu branding overlay: “DEMIAN GDPS — GLASS EDITION”.
-- Translucent violet title panel; original menu controls and navigation remain untouched.
+- Responsive main-menu branding plate: “DEMIAN GDPS — GLASS EDITION”.
+- Layered translucent violet surface with a soft shadow, fine luminous edge, top reflection and accent strip.
+- Panel width adapts to smaller screens; original menu controls and navigation remain untouched.
 - Multi-platform build configuration for each of the three Geometry Dash versions.
 
 ## Planned work
 
 1. Verify each version-specific package on its matching game and Geode loader.
-2. Build a reusable glass panel and button style.
+2. Extract the glass surface into reusable components and build matching button styles.
 3. Apply the visual system incrementally to settings, profile, level browser, dialogs and other menus.
 4. Replace the original logo artwork safely where supported.
 5. Add configurable visual intensity and reduced-effects mode.
@@ -31,4 +32,4 @@ Each version has its own GitHub Actions workflow and builds Windows, iOS, Androi
 
 ## Important
 
-This is an early development build, not a completed redesign. The first implementation adds only the main-menu branding plate. The remaining screens and true blur/material effects still need implementation and testing. A successful compile does not replace in-game compatibility testing.
+This is an early development build, not a completed redesign. The current implementation improves only the main-menu branding plate; it uses layered transparency rather than true background blur. The remaining screens, reusable controls and real-device testing still need implementation. A successful compile does not replace in-game compatibility testing.
