@@ -13,80 +13,98 @@ class $modify(DemianMenuLayer, MenuLayer) {
         }
 
         const auto winSize = CCDirector::sharedDirector()->getWinSize();
-        const float panelWidth = std::max(190.f, std::min(300.f, winSize.width - 32.f));
-        constexpr float panelHeight = 64.f;
+        const float panelWidth = std::max(250.f, std::min(520.f, winSize.width - 32.f));
+        constexpr float panelHeight = 72.f;
         const float left = (winSize.width - panelWidth) / 2.f;
         const float bottom = winSize.height - panelHeight - 18.f;
 
-        // Soft, static shadow; a single flat layer keeps the GPU cost tiny.
-        auto shadow = CCLayerColor::create({ 3, 2, 12, 58 }, panelWidth, panelHeight);
+        // Header glass: neutral charcoal, matching the monochrome reference.
+        auto shadow = CCLayerColor::create({ 0, 0, 0, 95 }, panelWidth, panelHeight);
         if (shadow) {
-            shadow->setPosition({ left + 1.f, bottom - 2.f });
+            shadow->setPosition({ left + 2.f, bottom - 3.f });
             shadow->setZOrder(998);
             this->addChild(shadow);
         }
 
-        // Deep tinted glass body with a restrained alpha level.
-        auto glass = CCLayerColor::create({ 35, 25, 59, 174 }, panelWidth, panelHeight);
-        if (!glass) {
-            return true;
-        }
+        auto glass = CCLayerColor::create({ 18, 19, 22, 192 }, panelWidth, panelHeight);
+        if (!glass) return true;
         glass->setPosition({ left, bottom });
         glass->setZOrder(999);
         this->addChild(glass);
 
-        // Inner cool tint and bottom rim add depth without expensive blur.
-        auto innerTint = CCLayerColor::create({ 111, 82, 157, 28 }, panelWidth - 4.f, panelHeight - 4.f);
-        if (innerTint) {
-            innerTint->setPosition({ 2.f, 2.f });
-            glass->addChild(innerTint);
+        auto inner = CCLayerColor::create({ 255, 255, 255, 8 }, panelWidth - 4.f, panelHeight - 4.f);
+        if (inner) {
+            inner->setPosition({ 2.f, 2.f });
+            glass->addChild(inner);
         }
-
-        // Thin specular highlight along the top edge.
-        auto topRim = CCLayerColor::create({ 244, 232, 255, 170 }, panelWidth - 2.f, 1.1f);
+        auto topRim = CCLayerColor::create({ 255, 255, 255, 175 }, panelWidth - 2.f, 1.f);
         if (topRim) {
-            topRim->setPosition({ 1.f, panelHeight - 1.1f });
+            topRim->setPosition({ 1.f, panelHeight - 1.f });
             glass->addChild(topRim);
         }
-        auto topGlow = CCLayerColor::create({ 210, 190, 255, 42 }, panelWidth - 10.f, 2.f);
-        if (topGlow) {
-            topGlow->setPosition({ 5.f, panelHeight - 4.f });
-            glass->addChild(topGlow);
-        }
-
-        // Narrow side reflections suggest curved glass edges.
-        auto leftRim = CCLayerColor::create({ 232, 213, 255, 90 }, 1.f, panelHeight - 8.f);
-        if (leftRim) {
-            leftRim->setPosition({ 1.f, 4.f });
-            glass->addChild(leftRim);
-        }
-        auto rightRim = CCLayerColor::create({ 160, 132, 205, 65 }, 1.f, panelHeight - 8.f);
-        if (rightRim) {
-            rightRim->setPosition({ panelWidth - 2.f, 4.f });
-            glass->addChild(rightRim);
-        }
-
-        // A small violet accent anchors the branding.
-        auto accent = CCLayerColor::create({ 196, 160, 255, 210 }, 2.f, panelHeight - 22.f);
-        if (accent) {
-            accent->setPosition({ 9.f, 11.f });
-            glass->addChild(accent);
+        auto bottomRim = CCLayerColor::create({ 255, 255, 255, 38 }, panelWidth - 2.f, 1.f);
+        if (bottomRim) {
+            bottomRim->setPosition({ 1.f, 1.f });
+            glass->addChild(bottomRim);
         }
 
         auto title = CCLabelBMFont::create("DEMIAN GDPS", "bigFont.fnt");
         if (title) {
-            title->setPosition({ panelWidth / 2.f, 41.f });
-            title->setScale(std::min(0.62f, (panelWidth - 28.f) / 190.f));
-            title->setColor({ 247, 239, 255 });
+            title->setPosition({ panelWidth / 2.f, 45.f });
+            title->setScale(std::min(0.72f, (panelWidth - 36.f) / 190.f));
+            title->setColor({ 248, 248, 250 });
             glass->addChild(title);
         }
-
-        auto subtitle = CCLabelBMFont::create("LIQUID GLASS", "bigFont.fnt");
+        auto subtitle = CCLabelBMFont::create("L I Q U I D   G L A S S", "bigFont.fnt");
         if (subtitle) {
-            subtitle->setPosition({ panelWidth / 2.f, 18.f });
-            subtitle->setScale(0.23f);
-            subtitle->setColor({ 207, 190, 231 });
+            subtitle->setPosition({ panelWidth / 2.f, 19.f });
+            subtitle->setScale(0.20f);
+            subtitle->setColor({ 190, 192, 198 });
             glass->addChild(subtitle);
+        }
+
+        // A floating glass dock behind the existing bottom menu. Its width is
+        // derived from the number of menu items, so adding shortcuts expands it.
+        unsigned int dockItems = 6;
+        if (auto children = this->getChildren()) {
+            for (unsigned int i = 0; i < children->count(); ++i) {
+                auto menu = typeinfo_cast<CCMenu*>(children->objectAtIndex(i));
+                if (!menu || menu->getPositionY() > winSize.height * 0.35f) continue;
+                auto menuChildren = menu->getChildren();
+                if (menuChildren && menuChildren->count() >= 3) {
+                    dockItems = std::max(dockItems, menuChildren->count());
+                }
+            }
+        }
+
+        const float dockWidth = std::min(winSize.width - 28.f,
+            std::max(250.f, static_cast<float>(dockItems) * 58.f
+                + static_cast<float>(dockItems - 1) * 10.f + 34.f));
+        constexpr float dockHeight = 66.f;
+        const float dockX = (winSize.width - dockWidth) / 2.f;
+        const float dockY = 25.f;
+
+        auto dockShadow = CCLayerColor::create({ 0, 0, 0, 105 }, dockWidth, dockHeight);
+        if (dockShadow) {
+            dockShadow->setPosition({ dockX + 1.f, dockY - 3.f });
+            dockShadow->setZOrder(-2);
+            this->addChild(dockShadow);
+        }
+        auto dock = CCLayerColor::create({ 29, 30, 34, 178 }, dockWidth, dockHeight);
+        if (dock) {
+            dock->setPosition({ dockX, dockY });
+            dock->setZOrder(-1);
+            this->addChild(dock);
+            auto dockHighlight = CCLayerColor::create({ 255, 255, 255, 42 }, dockWidth - 2.f, 1.f);
+            if (dockHighlight) {
+                dockHighlight->setPosition({ 1.f, dockHeight - 1.f });
+                dock->addChild(dockHighlight);
+            }
+            auto dockInset = CCLayerColor::create({ 255, 255, 255, 9 }, dockWidth - 4.f, dockHeight - 4.f);
+            if (dockInset) {
+                dockInset->setPosition({ 2.f, 2.f });
+                dock->addChild(dockInset);
+            }
         }
 
         return true;
