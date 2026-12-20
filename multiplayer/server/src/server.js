@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { WebSocketServer, WebSocket } from "ws";
 
 const scrypt = promisify(scryptCallback);
@@ -213,8 +215,10 @@ wss.on("connection", ws => {
   });
 });
 
-httpServer.listen(PORT, "0.0.0.0", () => {
-  console.log(`Demian Multiplayer server listening on :${PORT}`);
-});
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  httpServer.listen(PORT, "0.0.0.0", () => {
+    console.log(`Demian Multiplayer server listening on :${PORT}`);
+  });
+}
 
-export { hashPassword, verifyPassword };
+export { hashPassword, verifyPassword, httpServer, wss };
