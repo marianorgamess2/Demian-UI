@@ -105,6 +105,23 @@ class $modify(DemianMenuLayer, MenuLayer) {
                 dockInset->setPosition({ 2.f, 2.f });
                 dock->addChild(dockInset);
             }
+
+            // Fine side reflections and a lower sheen add glass depth cheaply.
+            auto dockLeftEdge = CCLayerColor::create({ 255, 255, 255, 34 }, 1.f, dockHeight - 12.f);
+            if (dockLeftEdge) {
+                dockLeftEdge->setPosition({ 1.f, 6.f });
+                dock->addChild(dockLeftEdge);
+            }
+            auto dockRightEdge = CCLayerColor::create({ 255, 255, 255, 18 }, 1.f, dockHeight - 12.f);
+            if (dockRightEdge) {
+                dockRightEdge->setPosition({ dockWidth - 2.f, 6.f });
+                dock->addChild(dockRightEdge);
+            }
+            auto dockLowerSheen = CCLayerColor::create({ 205, 210, 220, 10 }, dockWidth - 22.f, 8.f);
+            if (dockLowerSheen) {
+                dockLowerSheen->setPosition({ 11.f, 5.f });
+                dock->addChild(dockLowerSheen);
+            }
         }
 
         return true;
