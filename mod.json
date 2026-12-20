@@ -1,0 +1,29 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "demian.ui",
+  "name": "Demian UI",
+  "version": "v0.1.0",
+  "developer": "Demian",
+  "description": "Interfaz glassmorphism para Demian GDPS.",
+  "repository": "https://github.com/marianorgamess2/Demian-UI",
+  "tags": ["interface", "utility"],
+  "settings": {
+    "glass-effects": {
+      "name": "Efectos Glass",
+      "description": "Activa los paneles translúcidos de Demian UI.",
+      "type": "bool",
+      "default": true
+    },
+    "reduce-effects": {
+      "name": "Reducir efectos",
+      "description": "Reduce transparencias y animaciones para mejorar el rendimiento.",
+      "type": "bool",
+      "default": false
+    }
+  }
+}
